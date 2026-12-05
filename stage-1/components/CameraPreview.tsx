@@ -27,6 +27,14 @@ function getErrorMessage(error: unknown) {
     return "No camera was found on this device.";
   }
 
+  if (error instanceof DOMException && error.name === "NotReadableError") {
+    return "The camera is being used by another app. Close it and press Start.";
+  }
+
+  if (error instanceof DOMException && error.name === "OverconstrainedError") {
+    return "This camera does not support the requested resolution.";
+  }
+
   return "The camera could not be started.";
 }
 
@@ -51,7 +59,12 @@ export function CameraPreview() {
   const startCamera = useCallback(async () => {
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraState("unsupported");
-      setMessage("This browser does not support camera capture.");
+      // Browsers hide the camera API on plain http pages (except localhost).
+      setMessage(
+        window.isSecureContext
+          ? "This browser does not support camera capture."
+          : "The camera only works over HTTPS or on localhost."
+      );
       return;
     }
 
