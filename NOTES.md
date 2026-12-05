@@ -104,11 +104,11 @@ The fields aren't documented, so these are my interpretations:
 
 - `viewsRatio`, `velocityRatio`, `engagementRateRatio`, `shareRateRatio`: the post vs the account's baseline (`baselineSampleSize` = 185 TikTok posts). Typical views = `views / viewsRatio` = 32, which matches `trending.reason`.
 - **Pace now** = `metricDeltas.views / elapsedHours` (20 views in ~17 min ≈ 71/hour). I read `elapsedHours` as the length of the last tracking interval.
-- **Average pace** = views ÷ hours since `createdAt` (≈ 333/hour).
+- **Average pace** = views ÷ hours since `createdAt` (≈ 333/hour). It's computed in `getBreakout` but no longer shown; the chart's slope carries that comparison now.
 - **Breakout window** = `trending.expiresAt` (7:21 PM). `trendingCandidateUntil` (9:21 PM) looks like a longer tracking window, so it's not shown.
 - **Engagement rate** = (likes + comments + shares) ÷ views. My assumption is that the scorer uses the same formula.
 - **Caption:** `final_post_text` is used, because `post` contains an invisible U+2063 character.
-- **Unused fields:** `growthRate`, `score`, `scoreDelta`, `engagementScore`, `lowAccountBreakout`, the `trendingSignals` block and the duplicate `analytics` block. Their meaning wasn't clear enough to put in front of a user, or they repeat `trending.metrics`. `trending.reason` was used only to cross-check the derived "8,469 vs a typical 32".
+- **Unused fields:** `velocityRatio` (shown in an earlier version; the chart now shows pace), `growthRate`, `score`, `scoreDelta`, `engagementScore`, `lowAccountBreakout`, the `trendingSignals` block and the duplicate `analytics` block. Their meaning wasn't clear enough to put in front of a user, or they repeat `trending.metrics`. `trending.reason` was used only to cross-check the derived "8,469 vs a typical 32".
 - **The timestamps and deltas don't fully agree.** The snapshot ids are 2:59 PM, `lastAnalyticsUpdate` is 4:44 PM, and `trending.updatedAt` is 5:22 PM. `metricDeltas` and `trendingSignals` agree on views but not on likes, comments or shares. So "pace now" may be a few hours old. With live data I'd confirm with the backend which snapshot each field comes from.
 
 ### How it was checked
