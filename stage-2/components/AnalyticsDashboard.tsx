@@ -35,6 +35,7 @@ import {
   ChartTooltipContent,
   type ChartConfig
 } from "./ui/chart";
+import { BreakoutPanel } from "./BreakoutPanel";
 
 type AnalyticsTab = "overview" | "posts";
 
@@ -330,6 +331,8 @@ function SignalGraph() {
 function WorkspacePanel() {
   return (
     <div className="workspace-panel">
+      <BreakoutPanel />
+
       <section className="metric-band">
         {headlineMetrics.map((stat) => (
           <article className="metric-cell" key={stat.label}>
