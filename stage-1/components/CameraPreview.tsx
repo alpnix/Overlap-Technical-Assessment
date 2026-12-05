@@ -159,14 +159,21 @@ export function CameraPreview() {
       // instead of piling up work.
       if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
         lastVideoTime = video.currentTime;
-        segmenter.segmentForVideo(video, performance.now(), (result) => {
-          // The selfie model returns a single mask: "how likely is each pixel
-          // to be a person". Only valid inside this callback.
-          const personMask = result.confidenceMasks?.[0];
-          if (personMask) {
-            renderer.draw(video, personMask);
-          }
-        });
+        try {
+          segmenter.segmentForVideo(video, performance.now(), (result) => {
+            // The selfie model returns a single mask: "how likely is each pixel
+            // to be a person". Only valid inside this callback.
+            const personMask = result.confidenceMasks?.[0];
+            if (personMask) {
+              renderer.draw(video, personMask);
+            }
+          });
+        } catch {
+          // Without this, the loop would stop with a frozen frame on screen.
+          // Switching to "error" removes the canvas so the plain video shows.
+          setBlurState("error");
+          return;
+        }
       }
       frameId = requestAnimationFrame(renderFrame);
     };
@@ -191,7 +198,7 @@ export function CameraPreview() {
           </p>
           {blurState === "error" && (
             <p className="camera-status-value camera-error">
-              Background blur could not load. Showing the normal camera.
+              Background blur is not available. Showing the normal camera.
             </p>
           )}
         </div>

@@ -30,7 +30,7 @@ Files: [lib/backgroundBlur.ts](stage-1/lib/backgroundBlur.ts) (model + drawing, 
 - **GPU first, CPU fallback** when creating the segmenter. **Why:** GPU is faster, but some machines or browsers have no WebGL.
 - **`ctx.filter` fallback:** if the browser lacks canvas filters (historically Safari), shrink the frame 16× and stretch it back, which gives a blocky-soft blur. **Why:** works everywhere with no shader code.
 - **Main thread, no Web Worker.** **Why:** simplest. The page still ran at 60 animation frames/sec in the headless test, but that was a still image on software WebGL; it's not a real performance measurement.
-- **Known cost:** each frame the mask is copied from the GPU and walked pixel by pixel in JS (~920k pixels at 720p). If real webcams stutter, first fix: run the model on a downscaled copy of the frame (e.g. 256px wide) so the mask is ~40× smaller. Then consider a Web Worker.
+- **Known cost:** each frame the mask is copied from the GPU and walked pixel by pixel in JS (~920k pixels at 720p). If real webcams stutter, first fix: run the model on a downscaled copy of the frame (e.g. 256px wide) so the mask is ~25× smaller (921,600 → 36,864 pixels). Then consider a Web Worker.
 - **Blur strength fixed at 12px; no slider.** **Why:** keep the UI to one clear control.
 
 ### Errors and unsupported cases
@@ -38,6 +38,12 @@ Files: [lib/backgroundBlur.ts](stage-1/lib/backgroundBlur.ts) (model + drawing, 
 - Already in the starter: permission blocked, no camera, no `getUserMedia`.
 - Added: camera in use by another app (`NotReadableError`), resolution not supported (`OverconstrainedError`), and plain-http pages ("camera only works over HTTPS or on localhost").
 - Blur failing to load: an error line appears and the plain camera keeps working. Pressing the button again retries.
+- Blur crashing mid-stream (`segmentForVideo` throws): same as above. The canvas is removed so the plain video shows instead of a frozen frame.
+
+**Known gaps:**
+- If the page unmounts while the model is still downloading, that segmenter is never closed.
+- The model URL ends in `float16/latest`, so only the library and its WASM are pinned, not the model.
+- The `OverconstrainedError` message is likely unreachable: the camera request only uses `ideal` sizes, and browsers relax `ideal` sizes rather than throw.
 
 ### Starter bug fixed
 
