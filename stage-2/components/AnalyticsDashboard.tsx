@@ -478,13 +478,14 @@ function ArchivePanel() {
                 TikTok · {post.date}
               </small>
             </div>
-            <span>{formatNumber(post.views)}</span>
-            <span className={post.isBreakout ? "ratio-cell up" : "ratio-cell"}>
+            {/* data-label is shown above each number on narrow screens. */}
+            <span data-label="Views">{formatNumber(post.views)}</span>
+            <span className={post.isBreakout ? "ratio-cell up" : "ratio-cell"} data-label="vs typical">
               {formatRatio(post.views / breakout.typicalViews)}
             </span>
-            <span>{post.likes}</span>
-            <span>{post.comments}</span>
-            <span>{post.shares}</span>
+            <span data-label="Likes">{post.likes}</span>
+            <span data-label="Comments">{post.comments}</span>
+            <span data-label="Shares">{post.shares}</span>
           </div>
         ))}
       </div>
