@@ -11,8 +11,9 @@ downloads/
 eggs/
 .eggs/
 lib/
-# Leftover Python rule above would hide the Next.js helper folder.
+# Leftover Python rule above would hide the Next.js helper folders.
 !stage-1/lib/
+!stage-2/lib/
 lib64/
 parts/
 sdist/
