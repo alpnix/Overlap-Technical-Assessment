@@ -73,13 +73,12 @@ Desktop Chrome/Edge is primary. Safari, Firefox, and mobile are expected to work
 
 The page is now organised around one question: **what is working, and what should I do next?**
 
-- **Breakout panel at the top of Overview** ([BreakoutPanel.tsx](stage-2/components/BreakoutPanel.tsx)). It has four parts:
-  - the clip;
-  - a headline, "265× your typical views";
-  - the signals behind it (velocity, engagement rate, share rate, watch time);
-  - whether momentum is fading, plus three next actions.
+- **Breakout panel at the top of Overview** ([BreakoutPanel.tsx](stage-2/components/BreakoutPanel.tsx)). It leads with numbers, not sentences:
+  - the clip, and a one-line header (platform, handle, posted time);
+  - a metric row: Views, Engagement, Shares, Avg. watch time, each with a "vs typical" badge (265×, 1.7×, 0.35×);
+  - a "Views since posting" chart: this post vs a typical post, with "Now" and "Closes" markers, plus two chips (cooling off at ~71 views/h, 1h 59m left).
 - **Every number in the breakout panel is derived from `trendingPost`** in [lib/breakout.ts](stage-2/lib/breakout.ts); none are typed into the copy. The rest of the page is hand-written sample data, chosen to agree with it. That includes the previous-period views behind "+522%", the follower count, and the Posts tab's breakout row.
-- **Next actions come from the signals, not generic advice:**
+- **Next steps live in a drawer**, opened by the "Next steps (3)" button in the panel header. They come from the signals, not generic advice:
   - `isTailingOff` → post a follow-up before the window closes;
   - only one platform → cross-post;
   - `shareRateRatio` < 1 → ask for shares.
@@ -95,7 +94,9 @@ The page is now organised around one question: **what is working, and what shoul
 - **"Now" is fixed to `trending.updatedAt`** (Jun 1, 5:22 PM PT), not the real clock. **Why:** with `Date.now()` every deadline in the data would already have passed. Times are formatted in Pacific time with a fixed locale, so the server and browser render match.
 - **The page scrolls on desktop.** The starter was one fixed screen. **Why:** the breakout panel plus the chart don't fit at laptop heights without cramping the chart.
 - **The video doesn't load until you press play** (`preload="none"`, with the thumbnail as poster). **Why:** the mp4 is ~95 MB.
-- **Action buttons are local state only** ("Added to plan"). **Why:** the app is frontend-only; this shows the intended workflow without faking a backend.
+- **Analytics first, actions one click away.** An earlier version put three action cards beside the numbers. It was too much text for a first glance, so they moved into a side drawer. It's a native `<dialog>` opened with `showModal()`, which gives Esc-to-close and keeps keyboard focus inside without extra code.
+- **The "Views since posting" curve is an estimate.** The data has no hourly history, only the total (8,469) and the current pace (~71/h). The curve is a "fast start, then levelling off" shape, `views(t) = ceiling × (1 − e^(−t/τ))`, with τ solved so it ends at exactly those two real numbers. The UI says so under the chart. With real data, it would plot the actual analytics snapshots.
+- **Action buttons are local state only** ("Planned"). **Why:** the app is frontend-only; this shows the intended workflow without faking a backend.
 
 ### How I read the data fields (assumptions)
 
@@ -114,7 +115,7 @@ The fields aren't documented, so these are my interpretations:
 
 - `npm run typecheck` and `npm run lint` pass.
 - Headless Chrome screenshots at 1440×900, 1280×800 and 390×844: no console errors or hydration warnings, and no horizontal overflow on mobile.
-- Clicking an action toggles it.
+- The drawer opens from the header button, closes with Esc, the close button or a backdrop click, and an action toggles to "Planned".
 
 ### Not done / next
 
