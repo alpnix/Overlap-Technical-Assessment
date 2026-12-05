@@ -773,7 +773,7 @@ h1 {
 .archive-head,
 .archive-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) repeat(4, 0.7fr);
+  grid-template-columns: minmax(0, 1.8fr) repeat(5, 0.7fr);
   gap: 12px;
   align-items: center;
 }
@@ -813,6 +813,29 @@ h1 {
   margin-top: 4px;
   color: var(--muted);
   font-size: 0.76rem;
+}
+
+.archive-row.is-breakout {
+  background: var(--card);
+  box-shadow: inset 3px 0 0 var(--live-fg);
+}
+
+.row-badge {
+  margin-right: 8px;
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: var(--live-bg);
+  color: var(--live-fg);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ratio-cell {
+  color: var(--muted);
+}
+
+.ratio-cell.up {
+  color: var(--success-fg);
 }
 
 .archive-row > span {

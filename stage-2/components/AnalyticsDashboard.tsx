@@ -7,6 +7,7 @@ import {
   AreaChart,
   CartesianGrid,
   Line,
+  ReferenceLine,
   XAxis,
   YAxis
 } from "recharts";
@@ -16,7 +17,6 @@ import {
   Bot,
   CalendarDays,
   ChartNoAxesCombined,
-  Clock3,
   CreditCard,
   Eye,
   FolderKanban,
@@ -36,13 +36,14 @@ import {
   type ChartConfig
 } from "./ui/chart";
 import { BreakoutPanel } from "./BreakoutPanel";
+import { formatNumber, formatRatio, getBreakout } from "../lib/breakout";
 
 type AnalyticsTab = "overview" | "posts";
 
 type HeadlineMetric = {
   label: string;
   value: string;
-  delta: string;
+  delta?: string;
   icon: LucideIcon;
   note: string;
 };
@@ -71,138 +72,133 @@ const sidebarGroups: SidebarItem[][] = [
   ]
 ];
 
+// All sample data below describes one small TikTok account, @volumebball,
+// so the rest of the page agrees with the breakout's "typical 32 views" baseline.
+const breakout = getBreakout();
+
+// Daily totals for the last 30 days. The breakout post went live on May 31.
+const seriesRows = [
+  { date: "May 3", views: 41, posts: 1 },
+  { date: "May 4", views: 56, posts: 2 },
+  { date: "May 5", views: 38, posts: 1 },
+  { date: "May 6", views: 62, posts: 2 },
+  { date: "May 7", views: 47, posts: 1 },
+  { date: "May 8", views: 71, posts: 2 },
+  { date: "May 9", views: 52, posts: 1 },
+  { date: "May 10", views: 44, posts: 1 },
+  { date: "May 11", views: 66, posts: 2 },
+  { date: "May 12", views: 58, posts: 2 },
+  { date: "May 13", views: 49, posts: 1 },
+  { date: "May 14", views: 73, posts: 2 },
+  { date: "May 15", views: 61, posts: 2 },
+  { date: "May 16", views: 45, posts: 1 },
+  { date: "May 17", views: 57, posts: 1 },
+  { date: "May 18", views: 68, posts: 2 },
+  { date: "May 19", views: 52, posts: 1 },
+  { date: "May 20", views: 80, posts: 2 },
+  { date: "May 21", views: 64, posts: 2 },
+  { date: "May 22", views: 48, posts: 1 },
+  { date: "May 23", views: 59, posts: 1 },
+  { date: "May 24", views: 75, posts: 2 },
+  { date: "May 25", views: 63, posts: 2 },
+  { date: "May 26", views: 54, posts: 1 },
+  { date: "May 27", views: 70, posts: 2 },
+  { date: "May 28", views: 66, posts: 2 },
+  { date: "May 29", views: 58, posts: 1 },
+  { date: "May 30", views: 61, posts: 2 },
+  { date: "May 31", views: 5274, posts: 2 },
+  { date: "Jun 1", views: 3301, posts: 1 }
+];
+
+const BREAKOUT_DATE = "May 31";
+const previousPeriodViews = 1642;
+const totalViews = seriesRows.reduce((sum, day) => sum + day.views, 0);
+const totalPosts = seriesRows.reduce((sum, day) => sum + day.posts, 0);
+const viewsChange = Math.round((totalViews / previousPeriodViews - 1) * 100);
+const breakoutShare = Math.round((breakout.views / totalViews) * 100);
+
+const compactNumber = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1
+});
+
 const headlineMetrics: HeadlineMetric[] = [
   {
-    label: "Engagement Rate",
-    value: "7.8%",
-    delta: "+1.4%",
-    icon: ChartNoAxesCombined,
-    note: "vs last hour"
-  },
-  {
-    label: "Average Watch Time Per Post",
-    value: "0:43",
-    delta: "+8.2%",
-    icon: Clock3,
-    note: "vs last hour"
-  },
-  {
-    label: "Average Views Per Post",
-    value: "31.6k",
-    delta: "+12.7%",
+    label: "Views, last 30 days",
+    value: compactNumber.format(totalViews).toLowerCase(),
+    delta: `+${viewsChange}%`,
     icon: Eye,
-    note: "vs last hour"
+    note: `${breakoutShare}% came from the breakout post`
+  },
+  {
+    label: "Posts published",
+    value: String(totalPosts),
+    icon: CalendarDays,
+    note: "Last 30 days, all on TikTok"
+  },
+  {
+    label: "Typical views per post",
+    value: formatNumber(breakout.typicalViews),
+    icon: ChartNoAxesCombined,
+    note: `Across your last ${breakout.baselineSampleSize} TikTok posts`
   }
 ];
 
 const sourceRows = [
   {
-    platform: "Instagram",
-    handle: "@overlap.ai",
-    followers: "82.4k",
-    impressions: "618k",
-    engagement: "44.1k",
-    connected: true,
-    logo: "/logos/instagram.webp"
-  },
-  {
     platform: "TikTok",
-    handle: "@overlapai",
-    followers: "128k",
-    impressions: "1.2M",
-    engagement: "91.3k",
+    handle: "@volumebball",
+    followers: "1.2k",
+    views: compactNumber.format(totalViews).toLowerCase(),
+    posts: String(totalPosts),
     connected: true,
     logo: "/logos/tiktokLogo.png"
   },
   {
-    platform: "YouTube",
-    handle: "@overlapai",
-    followers: "64.9k",
-    impressions: "487k",
-    engagement: "27.8k",
-    connected: true,
-    logo: "/logos/youtube.png"
+    platform: "Instagram",
+    handle: "Not connected",
+    followers: "N/A",
+    views: "N/A",
+    posts: "N/A",
+    connected: false,
+    logo: "/logos/instagram.webp"
   },
   {
-    platform: "LinkedIn",
-    handle: "Overlap AI",
-    followers: "39.2k",
-    impressions: "214k",
-    engagement: "18.4k",
-    connected: true,
-    logo: "/logos/linkedinLogo.png"
+    platform: "YouTube",
+    handle: "Not connected",
+    followers: "N/A",
+    views: "N/A",
+    posts: "N/A",
+    connected: false,
+    logo: "/logos/youtube.png"
   },
   {
     platform: "Facebook",
     handle: "Not connected",
     followers: "N/A",
-    impressions: "N/A",
-    engagement: "N/A",
+    views: "N/A",
+    posts: "N/A",
     connected: false,
     logo: "/logos/facebook.png"
   }
 ];
 
+// Most recent posts. The breakout row uses the real trendingPost numbers.
 const historyRows = [
   {
-    title: "How to turn a 45 minute webinar into 12 clips",
-    platform: "YouTube",
-    date: "Mar 29",
-    views: "184k",
-    likes: "8.2k",
-    comments: "642",
-    shares: "1.8k"
+    title: "Colin Cowherd says Wemby is the best player in a potential Knicks-Spurs Finals",
+    date: "May 31",
+    views: breakout.views,
+    likes: 140,
+    comments: 30,
+    shares: 3,
+    isBreakout: true
   },
-  {
-    title: "The fastest way to find your strongest hook",
-    platform: "TikTok",
-    date: "Mar 28",
-    views: "141k",
-    likes: "11.5k",
-    comments: "904",
-    shares: "3.1k"
-  },
-  {
-    title: "Editing before and after: retention cleanup",
-    platform: "Instagram",
-    date: "Mar 27",
-    views: "96k",
-    likes: "5.4k",
-    comments: "318",
-    shares: "1.2k"
-  },
-  {
-    title: "Why your product demo should start at the reveal",
-    platform: "LinkedIn",
-    date: "Mar 26",
-    views: "74k",
-    likes: "2.9k",
-    comments: "186",
-    shares: "624"
-  }
-];
-
-const seriesRows = [
-  { date: "Mar 1", views: 18200, posts: 2 },
-  { date: "Mar 3", views: 24600, posts: 3 },
-  { date: "Mar 5", views: 22300, posts: 2 },
-  { date: "Mar 7", views: 31800, posts: 4 },
-  { date: "Mar 9", views: 38900, posts: 4 },
-  { date: "Mar 11", views: 44600, posts: 5 },
-  { date: "Mar 13", views: 51600, posts: 4 },
-  { date: "Mar 15", views: 57800, posts: 5 },
-  { date: "Mar 17", views: 63900, posts: 5 },
-  { date: "Mar 19", views: 70400, posts: 6 },
-  { date: "Mar 21", views: 78200, posts: 5 },
-  { date: "Mar 23", views: 86800, posts: 6 },
-  { date: "Mar 25", views: 91600, posts: 6 },
-  { date: "Mar 27", views: 104400, posts: 7 },
-  { date: "Mar 29", views: 118900, posts: 7 },
-  { date: "Mar 31", views: 132700, posts: 8 },
-  { date: "Apr 2", views: 149300, posts: 7 },
-  { date: "Apr 4", views: 164800, posts: 8 },
-  { date: "Apr 6", views: 181900, posts: 8 },
-  { date: "Apr 8", views: 202400, posts: 9 }
+  { title: "Brunson's fourth quarter, every bucket", date: "May 31", views: 62, likes: 4, comments: 1, shares: 0 },
+  { title: "Is Chet already the best rim protector in the West?", date: "May 30", views: 35, likes: 2, comments: 0, shares: 0 },
+  { title: "Draft night sleeper picks, ranked", date: "May 30", views: 26, likes: 1, comments: 1, shares: 0 },
+  { title: "Why the Knicks' bench is the real X-factor", date: "May 29", views: 58, likes: 3, comments: 0, shares: 1 },
+  { title: "Shai's footwork, slowed down", date: "May 28", views: 41, likes: 2, comments: 0, shares: 0 }
 ];
 
 const seriesConfig = {
@@ -252,10 +248,10 @@ function AppSidebar() {
       </nav>
 
       <div className="sidebar-footer" aria-label="Workspace">
-        <span className="sidebar-avatar">OT</span>
+        <span className="sidebar-avatar">VB</span>
         <div>
-          <strong>Overlap Team</strong>
-          <span>Demo workspace</span>
+          <strong>Volume Basketball</strong>
+          <span>Creator workspace</span>
         </div>
       </div>
     </aside>
@@ -265,7 +261,7 @@ function AppSidebar() {
 function SignalGraph() {
   return (
     <ChartContainer
-      aria-label="All time views chart"
+      aria-label="Daily views, last 30 days"
       className="signal-chart"
       config={seriesConfig}
     >
@@ -284,17 +280,24 @@ function SignalGraph() {
         <XAxis
           axisLine={false}
           dataKey="date"
-          interval={4}
+          interval={6}
           minTickGap={24}
           tickLine={false}
           tickMargin={12}
         />
         <YAxis
-          domain={["dataMin - 12000", "dataMax + 12000"]}
+          domain={[0, "dataMax + 600"]}
           hide
           yAxisId="views"
         />
-        <YAxis domain={[0, 10]} hide orientation="right" yAxisId="posts" />
+        <YAxis domain={[0, 6]} hide orientation="right" yAxisId="posts" />
+        <ReferenceLine
+          label={{ value: "Breakout post", position: "insideTopLeft", fill: "var(--muted)", fontSize: 11 }}
+          stroke="var(--live-fg)"
+          strokeDasharray="4 4"
+          x={BREAKOUT_DATE}
+          yAxisId="views"
+        />
         <ChartTooltip
           content={<ChartTooltipContent />}
           cursor={{ stroke: "var(--border)", strokeDasharray: "4 4" }}
@@ -343,7 +346,7 @@ function WorkspacePanel() {
               <p>{stat.label}</p>
               <div className="metric-line">
                 <strong>{stat.value}</strong>
-                <span>{stat.delta}</span>
+                {stat.delta ? <span>{stat.delta}</span> : null}
               </div>
               <small>{stat.note}</small>
             </div>
@@ -354,19 +357,19 @@ function WorkspacePanel() {
       <section className="surface primary-surface">
         <div className="surface-header">
           <div className="surface-title">
-            <p className="eyebrow">All time views</p>
+            <p className="eyebrow">Views, last 30 days</p>
             <div className="headline-row">
-              <strong>12,842,912</strong>
-              <span className="lift-badge">+18.6%</span>
+              <strong>{formatNumber(totalViews)}</strong>
+              <span className="lift-badge">+{viewsChange}% vs previous 30 days</span>
             </div>
           </div>
 
           <div className="control-cluster" aria-label="Analytics controls">
-            <button className="pill-select" type="button">All Platforms</button>
+            <button className="pill-select" type="button">TikTok</button>
             <div className="range-shell">
               {["LIVE", "7d", "14d", "30d", "All Time"].map((range) => (
                 <button
-                  className={range === "All Time" ? "range-chip active" : "range-chip"}
+                  className={range === "30d" ? "range-chip active" : "range-chip"}
                   key={range}
                   type="button"
                 >
@@ -392,7 +395,7 @@ function WorkspacePanel() {
             <div className="side-pane-header">
               <div>
                 <h2>Social Platforms</h2>
-                <p>4 of 9 platforms connected</p>
+                <p>1 of 9 platforms connected</p>
               </div>
               <button className="ghost-action" type="button">
                 <Plus aria-hidden="true" size={14} strokeWidth={2} />
@@ -404,8 +407,8 @@ function WorkspacePanel() {
               <div className="source-grid-head">
                 <span>Platform</span>
                 <span>Followers</span>
-                <span>Impr.</span>
-                <span>Eng.</span>
+                <span>Views</span>
+                <span>Posts</span>
               </div>
               {sourceRows.map((row) => (
                 <div className={row.connected ? "source-row" : "source-row disconnected"} key={row.platform}>
@@ -424,16 +427,16 @@ function WorkspacePanel() {
                     </div>
                   </div>
                   <span>{row.followers}</span>
-                  <span>{row.impressions}</span>
-                  <span>{row.engagement}</span>
+                  <span>{row.views}</span>
+                  <span>{row.posts}</span>
                 </div>
               ))}
             </div>
             <Separator />
             <div className="side-pane-footer">
-              <span>5 platforms not connected</span>
+              <span>Your breakout is only on TikTok</span>
               <button type="button">
-                View More
+                Cross-post it
                 <ArrowUpRight aria-hidden="true" size={14} strokeWidth={2} />
               </button>
             </div>
@@ -450,7 +453,7 @@ function ArchivePanel() {
       <div className="archive-tools">
         <div>
           <h2>Posts</h2>
-          <p>Search and inspect post-level analytics.</p>
+          <p>Each post compared with your typical TikTok post ({formatNumber(breakout.typicalViews)} views).</p>
         </div>
         <div className="search-shell">
           <Search aria-hidden="true" size={15} strokeWidth={2} />
@@ -461,17 +464,24 @@ function ArchivePanel() {
         <div className="archive-head">
           <span>Post</span>
           <span>Views</span>
+          <span>vs typical</span>
           <span>Likes</span>
           <span>Comments</span>
           <span>Shares</span>
         </div>
         {historyRows.map((post) => (
-          <div className="archive-row" key={post.title}>
+          <div className={post.isBreakout ? "archive-row is-breakout" : "archive-row"} key={post.title}>
             <div>
               <strong>{post.title}</strong>
-              <small>{post.platform} · {post.date}</small>
+              <small>
+                {post.isBreakout ? <span className="row-badge">Breaking out</span> : null}
+                TikTok · {post.date}
+              </small>
             </div>
-            <span>{post.views}</span>
+            <span>{formatNumber(post.views)}</span>
+            <span className={post.isBreakout ? "ratio-cell up" : "ratio-cell"}>
+              {formatRatio(post.views / breakout.typicalViews)}
+            </span>
             <span>{post.likes}</span>
             <span>{post.comments}</span>
             <span>{post.shares}</span>
@@ -521,7 +531,7 @@ export function AnalyticsDashboard() {
           <div className="analytics-note">
             <span>
               <Info aria-hidden="true" size={14} strokeWidth={2} />
-              YouTube data has a 48 hour delay
+              Data as of the latest TikTok sync. Connect more platforms to compare across them.
             </span>
           </div>
         ) : null}
