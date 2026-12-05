@@ -141,6 +141,12 @@ button {
   transform: scaleX(-1);
 }
 
+/* Blurred output canvas, stacked exactly on top of the video. */
+.camera-canvas {
+  position: absolute;
+  inset: 0;
+}
+
 .camera-placeholder {
   position: absolute;
   inset: 0;
@@ -681,7 +687,7 @@ button {
 
   .camera-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .camera-actions .button-base {
