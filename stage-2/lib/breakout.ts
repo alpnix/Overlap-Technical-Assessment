@@ -64,8 +64,8 @@ export function formatRatio(ratio: number) {
 }
 
 export function formatDuration(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const rest = Math.round(minutes % 60);
+  const hours = Math.floor(Math.round(minutes) / 60);
+  const rest = Math.round(minutes) % 60;
   return hours ? `${hours}h ${rest}m` : `${rest}m`;
 }
 
@@ -96,7 +96,7 @@ export function getBreakout(post: TrendingPost = trendingPost) {
       label: "Velocity",
       value: formatRatio(trending.velocityRatio),
       detail: "faster than your usual post",
-      tone: "good"
+      tone: trending.velocityRatio >= 1 ? "good" : "warn"
     },
     {
       label: "Engagement rate",

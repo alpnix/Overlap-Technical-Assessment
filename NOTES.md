@@ -78,15 +78,16 @@ The page is now organised around one question: **what is working, and what shoul
   - a headline, "265× your typical views";
   - the signals behind it (velocity, engagement rate, share rate, watch time);
   - whether momentum is fading, plus three next actions.
-- **Every number is derived from `trendingPost`** in [lib/breakout.ts](stage-2/lib/breakout.ts); none are typed into the copy.
+- **Every number in the breakout panel is derived from `trendingPost`** in [lib/breakout.ts](stage-2/lib/breakout.ts); none are typed into the copy. The rest of the page is hand-written sample data, chosen to agree with it. That includes the previous-period views behind "+522%", the follower count, and the Posts tab's breakout row.
 - **Next actions come from the signals, not generic advice:**
   - `isTailingOff` → post a follow-up before the window closes;
   - only one platform → cross-post;
   - `shareRateRatio` < 1 → ask for shares.
 
-  A different post would get a different list.
-- **The rest of the page supports that story.** The 30-day KPIs are computed from one daily series. The chart marks the breakout day. The platform pane shows TikTok as the only connected account and ends with "Your breakout is only on TikTok". The Posts tab pins the breakout and adds a "vs typical" column.
-- **Mobile:** the panel stacks, and the Posts table becomes labelled rows instead of scrolling sideways.
+  The list is built from conditions, not fixed copy. One caveat: `getBreakout` is typed against this exact `as const` object, so supporting other posts would first need a wider type.
+- **The rest of the page supports that story.** The 30-day KPIs are computed from one daily series. The chart marks the breakout day. The platform pane shows TikTok as the only connected account and ends with "Your breakout is only on TikTok". The Posts tab lists the breakout first (it's first in the sample data), highlights it, and adds a "vs typical" column.
+- **Mobile:** the panel stacks, and the Posts table becomes labelled rows instead of scrolling sideways. The starter hides the platforms pane on mobile, so the "only on TikTok" footer only shows on wider screens. The cross-post action in the panel covers that case.
+- **Same `.gitignore` trap as Stage 1:** added `!stage-2/lib/` so the new helper folder is tracked.
 
 ### Decisions
 
@@ -105,7 +106,9 @@ The fields aren't documented, so these are my interpretations:
 - **Average pace** = views ÷ hours since `createdAt` (≈ 333/hour).
 - **Breakout window** = `trending.expiresAt` (7:21 PM). `trendingCandidateUntil` (9:21 PM) looks like a longer tracking window, so it's not shown.
 - **Engagement rate** = (likes + comments + shares) ÷ views. My assumption is that the scorer uses the same formula.
-- **Unused fields:** `growthRate` and `score` aren't shown; their meaning wasn't clear enough to put in front of a user. `final_post_text` is used for the caption, because `post` contains an invisible U+2063 character.
+- **Caption:** `final_post_text` is used, because `post` contains an invisible U+2063 character.
+- **Unused fields:** `growthRate`, `score`, `scoreDelta`, `engagementScore`, `lowAccountBreakout`, the `trendingSignals` block and the duplicate `analytics` block. Their meaning wasn't clear enough to put in front of a user, or they repeat `trending.metrics`. `trending.reason` was used only to cross-check the derived "8,469 vs a typical 32".
+- **The timestamps and deltas don't fully agree.** The snapshot ids are 2:59 PM, `lastAnalyticsUpdate` is 4:44 PM, and `trending.updatedAt` is 5:22 PM. `metricDeltas` and `trendingSignals` agree on views but not on likes, comments or shares. So "pace now" may be a few hours old. With live data I'd confirm with the backend which snapshot each field comes from.
 
 ### How it was checked
 
