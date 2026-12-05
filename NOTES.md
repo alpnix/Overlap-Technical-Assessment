@@ -64,3 +64,56 @@ The root `.gitignore` is a Python template whose `lib/` rule kept the starter's 
 ### Assumptions
 
 Desktop Chrome/Edge is primary. Safari, Firefox, and mobile are expected to work through the fallbacks above, but haven't been tested.
+
+---
+
+## Stage 2: Analytics page + trending post
+
+### What changed
+
+The page is now organised around one question: **what is working, and what should I do next?**
+
+- **Breakout panel at the top of Overview** ([BreakoutPanel.tsx](stage-2/components/BreakoutPanel.tsx)). It has four parts:
+  - the clip;
+  - a headline, "265× your typical views";
+  - the signals behind it (velocity, engagement rate, share rate, watch time);
+  - whether momentum is fading, plus three next actions.
+- **Every number is derived from `trendingPost`** in [lib/breakout.ts](stage-2/lib/breakout.ts); none are typed into the copy.
+- **Next actions come from the signals, not generic advice:**
+  - `isTailingOff` → post a follow-up before the window closes;
+  - only one platform → cross-post;
+  - `shareRateRatio` < 1 → ask for shares.
+
+  A different post would get a different list.
+- **The rest of the page supports that story.** The 30-day KPIs are computed from one daily series. The chart marks the breakout day. The platform pane shows TikTok as the only connected account and ends with "Your breakout is only on TikTok". The Posts tab pins the breakout and adds a "vs typical" column.
+- **Mobile:** the panel stacks, and the Posts table becomes labelled rows instead of scrolling sideways.
+
+### Decisions
+
+- **Rewrote the sample data to tell one coherent story.** The starter described `@overlapai` with 128k TikTok followers and 31.6k average views per post. That contradicts the breakout's own baseline: "8,469 views vs a typical 32" for `@volumebball`. **Why:** a breakout only reads as a breakout if the rest of the page agrees with the baseline. It's done in a separate commit so it's easy to revert.
+- **"Now" is fixed to `trending.updatedAt`** (Jun 1, 5:22 PM PT), not the real clock. **Why:** with `Date.now()` every deadline in the data would already have passed. Times are formatted in Pacific time with a fixed locale, so the server and browser render match.
+- **The page scrolls on desktop.** The starter was one fixed screen. **Why:** the breakout panel plus the chart don't fit at laptop heights without cramping the chart.
+- **The video doesn't load until you press play** (`preload="none"`, with the thumbnail as poster). **Why:** the mp4 is ~95 MB.
+- **Action buttons are local state only** ("Added to plan"). **Why:** the app is frontend-only; this shows the intended workflow without faking a backend.
+
+### How I read the data fields (assumptions)
+
+The fields aren't documented, so these are my interpretations:
+
+- `viewsRatio`, `velocityRatio`, `engagementRateRatio`, `shareRateRatio`: the post vs the account's baseline (`baselineSampleSize` = 185 TikTok posts). Typical views = `views / viewsRatio` = 32, which matches `trending.reason`.
+- **Pace now** = `metricDeltas.views / elapsedHours` (20 views in ~17 min ≈ 71/hour). I read `elapsedHours` as the length of the last tracking interval.
+- **Average pace** = views ÷ hours since `createdAt` (≈ 333/hour).
+- **Breakout window** = `trending.expiresAt` (7:21 PM). `trendingCandidateUntil` (9:21 PM) looks like a longer tracking window, so it's not shown.
+- **Engagement rate** = (likes + comments + shares) ÷ views. My assumption is that the scorer uses the same formula.
+- **Unused fields:** `growthRate` and `score` aren't shown; their meaning wasn't clear enough to put in front of a user. `final_post_text` is used for the caption, because `post` contains an invisible U+2063 character.
+
+### How it was checked
+
+- `npm run typecheck` and `npm run lint` pass.
+- Headless Chrome screenshots at 1440×900, 1280×800 and 390×844: no console errors or hydration warnings, and no horizontal overflow on mobile.
+- Clicking an action toggles it.
+
+### Not done / next
+
+- The search box, range chips and platform filter are still static, as in the starter.
+- With real data, the "Breakout" panel should become a list when several posts are trending, and show an empty state when none are.
